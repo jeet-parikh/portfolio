@@ -253,7 +253,7 @@ export function BostonFlight() {
         />
         {(phase !== "playing" || paused) && (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 px-5 text-center text-white backdrop-blur-[2px]">
-            <p className="font-mono text-[10px] tracking-[.25em] uppercase">
+            <p className="font-mono text-[12px] uppercase">
               {skin.venue} / Boston Flight
             </p>
             <h3 className="mt-2 text-3xl font-semibold tracking-[-0.035em] sm:text-5xl">
@@ -292,7 +292,7 @@ export function BostonFlight() {
                       height={44}
                       className="h-11 w-11 object-contain"
                     />
-                    <span className="font-mono text-[9px] uppercase">
+                    <span className="font-mono text-[12px] uppercase">
                       {teams[t].short}
                     </span>
                   </button>

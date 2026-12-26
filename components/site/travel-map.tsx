@@ -234,7 +234,7 @@ export function TravelMap() {
                   <circle cx="6" cy="6" r="1.8" fill="white" />
                 </svg>
                 <span
-                  className={`pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-[#162033] px-2 py-1 text-[11px] text-white shadow-lg ${dragging ? "hidden" : "hidden group-hover:block"}`}
+                  className={`pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-[#162033] px-2 py-1 text-[12px] text-white shadow-lg ${dragging ? "hidden" : "hidden group-hover:block"}`}
                 >
                   {p.name}
                   {p.name !== p.country ? `, ${p.country}` : ""}
@@ -244,10 +244,10 @@ export function TravelMap() {
           ))}
         </div>
       </div>
-      <p className="pointer-events-none absolute bottom-2 left-3 font-mono text-[9px] text-[#162033]">
+      <p className="pointer-events-none absolute bottom-2 left-3 font-mono text-[12px] text-[#162033]">
         Drag to pan · Scroll / pinch to zoom
       </p>
-      <p className="pointer-events-none absolute right-3 bottom-2 text-[9px] text-[#162033]">
+      <p className="pointer-events-none absolute right-3 bottom-2 text-[12px] text-[#162033]">
         Natural Earth
       </p>
     </div>

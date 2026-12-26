@@ -1,31 +1,40 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque } from "next/font/google";
+import { Big_Shoulders, Spline_Sans_Mono } from "next/font/google";
 import type { ReactNode } from "react";
-import { GlassBackground } from "@/components/fluted/glass-background";
-import { Header } from "@/components/fluted/header";
-import { Konami } from "@/components/site/konami";
-import "./globals.css";
+import { publicSrc } from "@/lib/base-path";
+import { palette, paletteCss } from "@/lib/palette";
+import "./kit.css";
 
-// One typeface everywhere: clean and legible, with a little quirk in the letterforms.
-// It's variable, and optical sizing tightens the display sizes on its own.
-const bricolage = Bricolage_Grotesque({
+const display = Big_Shoulders({
   subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-bricolage",
-  display: "swap",
+  weight: "900",
+  variable: "--font-display",
+  adjustFontFallback: false,
 });
+const mono = Spline_Sans_Mono({
+  subsets: ["latin"],
+  variable: "--font-note",
+});
+
+const title = "Jeet Parikh";
+const description =
+  "Jeet Parikh studies engineering at Yale, leads the Yale Computer Society, and likes building things with people.";
+const share = {
+  url: publicSrc("/home/share.jpg"),
+  width: 1200,
+  height: 630,
+  alt: "Hi, I’m Jeet Parikh",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://jeet-parikh.github.io"),
-  title: "Jeet Parikh — EECS, Yale",
-  description:
-    "Jeet Parikh studies electrical engineering and computer science at Yale, leads the Yale Computer Society, and builds products for people. Previously at Databricks and Bloomberg.",
+  title,
+  description,
   keywords: [
     "Jeet Parikh",
     "Yale",
     "EECS",
     "Software Engineer",
-    "Machine Learning",
     "Yale Computer Society",
     "PlantVision",
     "Kare",
@@ -35,64 +44,51 @@ export const metadata: Metadata = {
   authors: [{ name: "Jeet Parikh" }],
   creator: "Jeet Parikh",
   openGraph: {
-    title: "Jeet Parikh — EECS, Yale",
-    description:
-      "EECS at Yale. President of the Yale Computer Society; previously Databricks and Bloomberg; two iOS apps.",
+    title,
+    description,
     type: "website",
     locale: "en_US",
     siteName: "Jeet Parikh",
-    images: [
-      {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/home/jeet.jpg`,
-        alt: "Jeet Parikh",
-      },
-    ],
+    images: [share],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jeet Parikh — EECS, Yale",
-    description:
-      "EECS at Yale. Yale Computer Society; previously Databricks and Bloomberg; two iOS apps.",
-    images: [`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/home/jeet.jpg`],
+    title,
+    description,
+    images: [share],
     creator: "@jeetparikh",
   },
   icons: {
-    icon: [
-      {
-        url: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon.svg`,
-        type: "image/svg+xml",
-      },
-    ],
-    shortcut: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/icon.svg`,
-    apple: `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/apple-icon.png`,
+    icon: [{ url: publicSrc("/icon.svg"), type: "image/svg+xml" }],
+    shortcut: publicSrc("/icon.svg"),
+    apple: publicSrc("/apple-icon.png"),
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#050607",
+  themeColor: palette.page,
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: ReactNode;
-}>) {
+// Runs before paint: plays the entrance once per
+// session, and not for links straight to a section (?intro forces it).
+const boot = `(()=>{const d=document.documentElement.dataset;try{const seen=sessionStorage.getItem("jp-intro");const force=new URLSearchParams(location.search).has("intro");if((!force&&(seen||location.hash))||matchMedia("(prefers-reduced-motion: reduce)").matches)d.intro="skip";if(location.pathname===${JSON.stringify(publicSrc("/"))})sessionStorage.setItem("jp-intro","1")}catch{}})()`;
+
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={bricolage.variable}>
-      <body className="antialiased">
-        <a
-          href="#who"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[95] focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
-        >
-          Skip to content
-        </a>
-        <GlassBackground />
-        <Header />
-        {children}
-        <Konami />
-      </body>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${display.variable} ${mono.variable}`}
+    >
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, from our own palette file */}
+        <style dangerouslySetInnerHTML={{ __html: paletteCss }} />
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: static, must run before paint */}
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

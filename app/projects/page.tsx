@@ -8,7 +8,7 @@ export default function ProjectsRedirect() {
   }, []);
 
   return (
-    <main className="grid min-h-[60vh] place-items-center px-6 pt-28 font-mono text-[11px] tracking-[0.18em] uppercase">
+    <main className="redirect">
       <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/#work`}>
         Continue to the work
       </a>
