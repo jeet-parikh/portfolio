@@ -71,9 +71,9 @@ export const viewport: Viewport = {
   themeColor: palette.page,
 };
 
-// Runs before paint: plays the entrance once per
-// session, and not for links straight to a section (?intro forces it).
-const boot = `(()=>{const d=document.documentElement.dataset;try{const seen=sessionStorage.getItem("jp-intro");const force=new URLSearchParams(location.search).has("intro");if((!force&&(seen||location.hash))||matchMedia("(prefers-reduced-motion: reduce)").matches)d.intro="skip";if(location.pathname===${JSON.stringify(publicSrc("/"))})sessionStorage.setItem("jp-intro","1")}catch{}})()`;
+// Runs before paint. The entrance plays on every load of the site, but not
+// when moving around inside it (?intro forces it).
+const boot = `(()=>{const d=document.documentElement.dataset;try{const n=performance.getEntriesByType("navigation")[0]?.type;const inside=n==="back_forward"||(n!=="reload"&&document.referrer.startsWith(location.origin+${JSON.stringify(publicSrc("/"))}));const force=new URLSearchParams(location.search).has("intro");if((inside&&!force)||matchMedia("(prefers-reduced-motion: reduce)").matches)d.intro="skip"}catch{}})()`;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
