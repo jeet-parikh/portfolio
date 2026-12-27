@@ -33,7 +33,7 @@
   --kare: #4c5fd5;
 
   /* When the page starts arriving: as the intro splits, or right away. */
-  --t0: 1.65s;
+  --t0: 1.85s;
 }
 [data-intro="skip"] {
   --t0: 0.05s;
@@ -519,13 +519,14 @@
 
 /* Entrance -------------------------------------------------------------- */
 .intro {
+  --h: min(62vh, 88vw);
   position: fixed;
   inset: 0;
   z-index: 50;
   overflow: hidden;
   color: #f3f2ec;
   cursor: pointer;
-  animation: gone 0s 2.45s forwards;
+  animation: gone 0s 2.65s forwards;
 }
 [data-intro="skip"] .intro {
   display: none;
@@ -534,7 +535,8 @@
   position: absolute;
   inset: 0;
   background: var(--ink);
-  animation: 0.95s var(--snap) 1.5s forwards;
+  animation: 0.95s var(--snap) 1.7s forwards;
+  will-change: transform;
 }
 /* One half runs just past the line so no seam shows before the split. */
 .intro-a {
@@ -555,13 +557,14 @@
   );
   animation-name: split-b;
 }
+/* Drawn like a blueprint: guides first, then the outline along them. The shape
+   fills in as the last line closes. */
 .intro-mark {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  height: min(62vh, 88vw);
+  inset: 0;
+  height: var(--h);
+  margin: auto;
   aspect-ratio: 800 / 880;
-  transform: translate(-50%, -50%);
   overflow: visible;
   fill: none;
   stroke: currentColor;
@@ -569,14 +572,60 @@
 .intro-mark path {
   vector-effect: non-scaling-stroke;
 }
-/* One full turn about the point where its cuts cross. The cut starts as the
-   turn is landing, so nothing pauses in between. */
+.intro-draft {
+  position: absolute;
+  inset: 0;
+  animation: fade 0.3s linear 1.45s reverse forwards;
+}
+.intro-draft i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: 1px;
+  margin-left: -75vmax;
+  background: currentColor;
+  opacity: 0.2;
+  animation: guide 0.8s var(--snap) backwards;
+}
+.intro-draft i:nth-child(1) {
+  rotate: -44deg;
+}
+/* The mark's own top, base, and sides. */
+.intro-draft i:nth-child(2) {
+  margin-top: calc(var(--h) * -0.4557);
+  animation-delay: 0.05s;
+}
+.intro-draft i:nth-child(3) {
+  margin-top: calc(var(--h) * 0.2443);
+  animation-delay: 0.1s;
+}
+.intro-draft i:nth-child(4) {
+  left: calc(50% - var(--h) * 0.3619);
+  rotate: 90deg;
+  animation-delay: 0.05s;
+}
+.intro-draft i:nth-child(5) {
+  left: calc(50% + var(--h) * 0.4165);
+  rotate: 90deg;
+  animation-delay: 0.1s;
+}
+.intro-lines path {
+  stroke-width: 1.75;
+  stroke-dasharray: 1 1.1;
+  animation: draw 1s cubic-bezier(0.55, 0, 0.35, 1) 0.2s backwards;
+}
+.intro-lines path:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.intro-lines path:nth-child(3) {
+  animation-delay: 0.4s;
+}
 .intro-solid {
   fill: currentColor;
   stroke: none;
-  animation:
-    turn 1.3s var(--snap) 0.1s backwards,
-    fade 0.25s linear backwards;
+  animation: fade 0.3s linear 1.25s backwards;
+  will-change: opacity;
 }
 .intro-cut {
   position: absolute;
@@ -588,8 +637,8 @@
   background: var(--accent);
   rotate: -44deg;
   animation:
-    slash 0.35s var(--snap) 1.2s backwards,
-    fade 0.2s linear 1.6s reverse forwards;
+    slash 0.38s var(--snap) 1.4s backwards,
+    fade 0.2s linear 1.8s reverse forwards;
 }
 .intro-word {
   position: absolute;
@@ -597,7 +646,7 @@
   text-transform: uppercase;
   animation:
     fade 0.3s linear backwards,
-    fade 0.15s linear 1.4s reverse forwards;
+    fade 0.15s linear 1.6s reverse forwards;
 }
 .intro-tl {
   top: var(--edge);
@@ -615,9 +664,9 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes turn {
+@keyframes guide {
   from {
-    transform: rotate(-360deg);
+    transform: scaleX(0);
   }
 }
 @keyframes slash {

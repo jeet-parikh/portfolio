@@ -27,17 +27,15 @@ function Steps() {
       <li>
         <div className="step">
           <svg viewBox={VIEW} aria-hidden="true">
-            {[90, 180, 270].map((r) => (
-              <g key={r} opacity=".3" transform={`rotate(${r} 608.5 706)`}>
-                {outline}
-              </g>
-            ))}
-            <g fill="currentColor" stroke="none">
-              {outline}
-            </g>
+            <path
+              opacity=".35"
+              d="M-400 1679.9L1617 -267.9M608.5 -600V2000M-600 921H1800M-600 305H1800"
+            />
+            <path d={MARK_PIECES[0]} />
+            <path d={MARK_PIECES[1]} />
           </svg>
         </div>
-        <p>0.1s. The mark turns once, all the way round.</p>
+        <p>0.0s. Guides, then the outline.</p>
       </li>
       <li>
         <div className="step">
@@ -52,7 +50,7 @@ function Steps() {
             />
           </svg>
         </div>
-        <p>1.2s. The cut runs through as it lands.</p>
+        <p>1.3s. Lines turn solid. The cut runs through.</p>
       </li>
       <li>
         <div className="step" style={{ background: "var(--stone)" }}>
@@ -63,7 +61,7 @@ function Steps() {
             </g>
           </svg>
         </div>
-        <p>1.5s. The screen splits on that line and the page arrives.</p>
+        <p>1.7s. The screen splits on that line and the page arrives.</p>
       </li>
     </ol>
   );
