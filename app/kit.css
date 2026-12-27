@@ -33,16 +33,10 @@
   --kare: #4c5fd5;
 
   /* When the page starts arriving: as the intro splits, or right away. */
-  --t0: 1.95s;
+  --t0: 1.65s;
 }
 [data-intro="skip"] {
   --t0: 0.05s;
-}
-
-@property --deg {
-  syntax: "<integer>";
-  inherits: true;
-  initial-value: 0;
 }
 
 @layer base {
@@ -531,7 +525,7 @@
   overflow: hidden;
   color: #f3f2ec;
   cursor: pointer;
-  animation: gone 0s 2.75s forwards;
+  animation: gone 0s 2.45s forwards;
 }
 [data-intro="skip"] .intro {
   display: none;
@@ -540,15 +534,15 @@
   position: absolute;
   inset: 0;
   background: var(--ink);
-  animation: 0.95s var(--snap) 1.8s forwards;
+  animation: 0.95s var(--snap) 1.5s forwards;
 }
-/* Each half runs a hair past the line so no seam shows before the split. */
+/* One half runs just past the line so no seam shows before the split. */
 .intro-a {
   clip-path: polygon(
     0 -100vw,
     100vw -100vw,
-    100vw calc(50% - 50vw * var(--cut) + 0.6px),
-    0 calc(50% + 50vw * var(--cut) + 0.6px)
+    100vw calc(50% - 50vw * var(--cut) + 2px),
+    0 calc(50% + 50vw * var(--cut) + 2px)
   );
   animation-name: split-a;
 }
@@ -575,32 +569,14 @@
 .intro-mark path {
   vector-effect: non-scaling-stroke;
 }
-.intro-guides {
-  opacity: 0.22;
-}
-.intro-guides path,
-.intro-lines path {
-  stroke-dasharray: 1 1.1;
-  animation: draw 0.7s var(--snap) 0.05s backwards;
-}
-.intro-lines path {
-  animation-duration: 0.8s;
-  animation-delay: 0.2s;
-}
-.intro-lines path:nth-child(2) {
-  animation-delay: 0.32s;
-}
-.intro-lines path:nth-child(3) {
-  animation-delay: 0.44s;
-}
-.intro-ghost {
-  opacity: 0;
-  animation: ghost 1.05s var(--snap) 0.45s;
-}
+/* One full turn about the point where its cuts cross. The cut starts as the
+   turn is landing, so nothing pauses in between. */
 .intro-solid {
   fill: currentColor;
   stroke: none;
-  animation: fade 0.22s linear 1.42s backwards;
+  animation:
+    turn 1.3s var(--snap) 0.1s backwards,
+    fade 0.25s linear backwards;
 }
 .intro-cut {
   position: absolute;
@@ -612,19 +588,16 @@
   background: var(--accent);
   rotate: -44deg;
   animation:
-    slash 0.4s var(--snap) 1.45s backwards,
-    fade 0.2s linear 1.9s reverse forwards;
-}
-.intro-word,
-.intro-angle {
-  position: absolute;
-  animation:
-    fade 0.3s linear backwards,
-    fade 0.15s linear 1.75s reverse forwards;
+    slash 0.35s var(--snap) 1.2s backwards,
+    fade 0.2s linear 1.6s reverse forwards;
 }
 .intro-word {
+  position: absolute;
   font-size: 13px;
   text-transform: uppercase;
+  animation:
+    fade 0.3s linear backwards,
+    fade 0.15s linear 1.4s reverse forwards;
 }
 .intro-tl {
   top: var(--edge);
@@ -634,20 +607,6 @@
   right: var(--edge);
   bottom: var(--edge);
 }
-.intro-angle {
-  left: var(--edge);
-  bottom: calc(var(--edge) - 0.12em);
-  font: 900 clamp(4rem, 9vw, 8rem) / 0.9 var(--display);
-  --deg: 44;
-  counter-reset: deg var(--deg);
-  animation:
-    count 1.1s var(--snap) 0.35s backwards,
-    fade 0.15s linear 1.75s reverse forwards;
-}
-.intro-angle::after {
-  content: counter(deg, decimal-leading-zero) "°";
-}
-
 @keyframes draw {
   from {
     stroke-dashoffset: 1.05;
@@ -656,22 +615,9 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes ghost {
+@keyframes turn {
   from {
-    transform: rotate(0);
-    opacity: 0;
-  }
-  35% {
-    opacity: 0.4;
-  }
-  to {
-    transform: rotate(calc(var(--n) * 44deg));
-    opacity: 0;
-  }
-}
-@keyframes count {
-  from {
-    --deg: 0;
+    transform: rotate(-360deg);
   }
 }
 @keyframes slash {
@@ -2383,7 +2329,7 @@ html:has(.viewer[open]) {
 
 .steps {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--gutter);
 }
 .step {

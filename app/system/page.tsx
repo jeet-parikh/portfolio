@@ -27,28 +27,17 @@ function Steps() {
       <li>
         <div className="step">
           <svg viewBox={VIEW} aria-hidden="true">
-            <path
-              opacity=".35"
-              d="M-400 1679.9L1617 -267.9M608.5 -600V2000M-600 921H1800M-600 305H1800"
-            />
-            <path d={MARK_PIECES[0]} />
-            <path d={MARK_PIECES[1]} />
-          </svg>
-        </div>
-        <p>0.0s. Guides, then the outline.</p>
-      </li>
-      <li>
-        <div className="step">
-          <svg viewBox={VIEW} aria-hidden="true">
-            {[12, 24, 34].map((r) => (
-              <g key={r} opacity=".35" transform={`rotate(${r} 608.5 706)`}>
+            {[90, 180, 270].map((r) => (
+              <g key={r} opacity=".3" transform={`rotate(${r} 608.5 706)`}>
                 {outline}
               </g>
             ))}
-            <g>{outline}</g>
+            <g fill="currentColor" stroke="none">
+              {outline}
+            </g>
           </svg>
         </div>
-        <p>0.5s. Copies turn while the angle counts to 44°.</p>
+        <p>0.1s. The mark turns once, all the way round.</p>
       </li>
       <li>
         <div className="step">
@@ -63,7 +52,7 @@ function Steps() {
             />
           </svg>
         </div>
-        <p>1.4s. Lines turn solid. The cut runs through.</p>
+        <p>1.2s. The cut runs through as it lands.</p>
       </li>
       <li>
         <div className="step" style={{ background: "var(--stone)" }}>
@@ -74,7 +63,7 @@ function Steps() {
             </g>
           </svg>
         </div>
-        <p>1.8s. The screen splits on that line and the page arrives.</p>
+        <p>1.5s. The screen splits on that line and the page arrives.</p>
       </li>
     </ol>
   );
@@ -95,7 +84,7 @@ export default function SystemPage() {
       <section aria-labelledby="s-cut">
         <div>
           <h2 className="sub" id="s-cut">
-            The 44° cut
+            The cut
           </h2>
           <p>
             The cuts through the JP mark share one angle. The bands, the image
@@ -106,7 +95,7 @@ export default function SystemPage() {
           <svg
             viewBox="0 200 1300 820"
             role="img"
-            aria-label="The JP mark with its shared 44 degree cut lines extended"
+            aria-label="The JP mark with its shared cut lines extended"
           >
             <g fill="currentColor">{outline}</g>
             <g stroke="var(--accent)" strokeWidth="2.5" fill="none">
@@ -199,8 +188,10 @@ export default function SystemPage() {
             </Pill>
             <Pill href="https://github.com/jeet-parikh">GitHub</Pill>
           </div>
-          {ymeets && <ProjectTile project={ymeets} />}
-          {plantvision && <ProjectTile project={plantvision} />}
+          <div className="work">
+            {ymeets && <ProjectTile project={ymeets} />}
+            {plantvision && <ProjectTile project={plantvision} />}
+          </div>
         </div>
       </section>
 
@@ -210,8 +201,8 @@ export default function SystemPage() {
             Entrance
           </h2>
           <p>
-            Drawn, then built. Under three seconds, once per visit, and any
-            click or key skips it.
+            The mark turns once and the page opens. Under three seconds, once
+            per visit, and any click or key skips it.
           </p>
         </div>
         <Steps />
