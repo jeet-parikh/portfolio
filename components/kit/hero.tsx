@@ -94,7 +94,6 @@ export function Hero() {
 
         <p className="note stage-note">
           I study engineering at Yale and like building things with people.
-          Lately that’s ymeets and the Yale Computer Society.
         </p>
       </header>
     </div>

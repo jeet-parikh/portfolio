@@ -78,7 +78,7 @@
 }
 .title {
   color: var(--brand);
-  font-size: clamp(4.5rem, 11vw, 10rem);
+  font-size: clamp(min(4.5rem, 17.8vw), 11vw, 10rem);
   line-height: 0.86;
   letter-spacing: -0.015em;
   text-wrap: balance;
@@ -850,6 +850,7 @@
   gap: 6px;
   margin-top: clamp(28px, 3.4vw, 52px);
   container-type: inline-size;
+  transition: gap var(--ease);
 }
 .strip {
   position: relative;
@@ -859,7 +860,9 @@
   overflow: hidden;
   background: var(--bg);
   color: var(--fg);
-  transition: flex-grow var(--ease);
+  transition:
+    flex-grow var(--ease),
+    height var(--ease);
 }
 .strip[data-open="true"] {
   flex-grow: 2.9;
@@ -889,7 +892,7 @@
   --bg: #be0000;
   --fg: #fff;
 }
-.strip button {
+.strip-open {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -948,6 +951,278 @@
 .strip-meta {
   margin-top: 16px;
   font-size: 14px;
+}
+
+/* The entrance mask is sized for the closed row; it's done by now. */
+.strips[data-used="true"] {
+  clip-path: none;
+}
+/* A job with more to show fills the row. Its neighbours close to nothing and
+   the row grows to fit, all on one curve, so it reads as a single move. */
+.strips[data-full="true"] {
+  --ease: 0.8s cubic-bezier(0.3, 0.9, 0.25, 1);
+  gap: 0;
+}
+.strips[data-full="true"] .strip {
+  flex-grow: 0;
+  height: var(--tall);
+}
+.strips[data-full="true"] .strip[data-full="true"] {
+  flex-grow: 2.9;
+}
+.strips[data-full="true"] .strip[data-full="false"] .mark,
+.strips[data-full="true"] .strip-year {
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.strip .mark {
+  transition: opacity 0.35s 0.2s;
+}
+.strip[data-full="true"] .strip-body {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.12s,
+    visibility 0s 0.12s;
+}
+/* Over a strip that can fill the row, this takes the cursor's place. It sits
+   outside the row and follows the screen, so moving strips can't drag it. */
+.strip-tag {
+  position: fixed;
+  z-index: 50;
+  top: -17px;
+  left: -34px;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 34px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0;
+  scale: 0.7;
+  pointer-events: none;
+  transition:
+    opacity 0.12s,
+    scale 0.3s var(--out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .strip[data-more][data-open="true"][data-full="false"] .strip-open {
+    cursor: none;
+  }
+  .strips:has(.strip[data-more][data-open="true"][data-full="false"]:hover)
+    + .strip-tag {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* The full view is laid out at the row's width from the start, so the strip
+   uncovers it rather than reflowing it. */
+.strip-full {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100cqw;
+  visibility: hidden;
+  transition: visibility 0s 0.2s;
+}
+.strip-full[inert] {
+  pointer-events: none;
+}
+.strip[data-full="true"] .strip-full {
+  visibility: visible;
+  transition: visibility 0s;
+}
+.case {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.8fr) minmax(230px, 1fr) minmax(
+      0,
+      2.35fr
+    );
+  gap: 0 clamp(28px, 3.4cqw, 52px);
+  padding: 92px 20px 24px;
+}
+.case > * {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.strip[data-full="true"] .case > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--wait),
+    transform 0.7s var(--wait) var(--out);
+}
+.case-side,
+.case-list,
+.case-view {
+  transform: translateY(14px);
+}
+.case-close {
+  --wait: 0.35s;
+  position: absolute;
+  top: 18px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 8px 0 16px;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.case-close:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.case-close:hover {
+  background: var(--fg);
+  color: var(--bg);
+}
+.case-close kbd {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font: inherit;
+  font-size: 13px;
+}
+@media (hover: none) {
+  .case-close {
+    padding-right: 16px;
+  }
+  .case-close kbd {
+    display: none;
+  }
+}
+.case-side {
+  --wait: 0.22s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.case-stats {
+  display: grid;
+  gap: 22px;
+}
+.case-stats > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.case-stats dd {
+  font: 900 clamp(48px, 5cqw, 66px) / 0.86 var(--display);
+}
+.case-stats dt {
+  margin-top: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.case-role {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.case-list {
+  --wait: 0.29s;
+  align-self: start;
+  border-top: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.case-list li {
+  border-bottom: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+}
+.case-list button {
+  position: relative;
+  width: 100%;
+  padding: 11px 0 9px;
+  font: 900 30px / 1 var(--display);
+  text-align: left;
+  text-transform: uppercase;
+  transition: padding-left 0.4s var(--out);
+}
+/* The society's own slash marks the one on show. */
+.case-list button::before {
+  position: absolute;
+  top: 11px;
+  left: 0;
+  width: 17px;
+  height: 26px;
+  background: var(--fg);
+  clip-path: polygon(54% 0, 100% 0, 46% 100%, 0 100%);
+  content: "";
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--out);
+}
+.case-list button:focus-visible,
+.case-view a:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.case-list button[aria-pressed="true"] {
+  padding-left: 28px;
+}
+.case-list button[aria-pressed="true"]::before {
+  opacity: 1;
+  transform: none;
+}
+.case-view {
+  --wait: 0.36s;
+  min-width: 0;
+}
+.case-shots {
+  --bite: 44px;
+  display: grid;
+  aspect-ratio: 1.6;
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
+.case-shots img,
+.case-notes > div {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.case-shots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.case-shots img[data-on="true"],
+.case-notes > div[data-on="true"] {
+  opacity: 1;
+}
+.case-notes {
+  display: grid;
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.case-notes > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px;
+  visibility: hidden;
+}
+.case-notes > div[data-on="true"] {
+  visibility: inherit;
+}
+.case-notes p {
+  max-width: 31rem;
+  text-wrap: pretty;
+}
+.case-notes strong {
+  font-weight: 600;
+}
+.case-notes .text-link {
+  flex: none;
+  padding-block: 0;
+  font-weight: 600;
 }
 
 /* Sizes scale with the row, so a wordmark always fits its closed strip. */
@@ -1010,6 +1285,9 @@
   .strips {
     flex-direction: column;
   }
+  .strips:not([data-wait], [data-used="true"]) {
+    clip-path: polygon(0 100%, 0 calc(100% - 420vw * var(--cut)), 420vw 100%);
+  }
   .strip,
   .strip[data-open="true"] {
     display: grid;
@@ -1038,12 +1316,108 @@
   .strip-more > div {
     overflow: hidden;
   }
+  .strips[data-full="true"] {
+    gap: 6px;
+  }
+  .strips[data-full="true"] .strip {
+    height: auto;
+  }
+  .strips[data-full="true"] .strip[data-full="false"] .mark,
+  .strips[data-full="true"] .strip[data-full="false"] .strip-year {
+    opacity: 1;
+  }
+  .strip[data-more] {
+    grid-template-rows: 72px 0fr 0fr;
+  }
+  .strip[data-more][data-open="true"] {
+    grid-template-rows: 72px 1fr 0fr;
+  }
+  .strip[data-more][data-full="true"] {
+    grid-template-rows: 72px 0fr 1fr;
+  }
+  .strip-full {
+    position: static;
+    grid-row: 3;
+    min-height: 0;
+  }
+  .strip-full > div {
+    overflow: hidden;
+  }
   .strip-body {
     position: static;
     width: auto;
     max-width: 34rem;
     padding: 14px 20px 22px;
     font-size: 16px;
+  }
+  .case {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 28px clamp(24px, 4cqw, 44px);
+    padding: 20px 20px 24px;
+  }
+  .case-close {
+    top: 16px;
+  }
+  .case-side {
+    grid-column: 1 / -1;
+  }
+  .case-stats {
+    grid-template-columns: repeat(3, auto);
+    align-items: start;
+    justify-content: space-between;
+  }
+  .case-role {
+    display: none;
+  }
+  .case-notes > div {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  .case {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .case-close {
+    padding-right: 16px;
+  }
+  .case-close kbd {
+    display: none;
+  }
+  .case-stats {
+    gap: 14px;
+  }
+  .case-stats dd {
+    font-size: clamp(30px, 12cqw, 52px);
+  }
+  .case-stats dt {
+    max-width: 11ch;
+    font-size: 13px;
+  }
+  /* Names sit together above the picture, so picking one never hides it. */
+  .case-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 0;
+  }
+  .case-list li {
+    border: 0;
+  }
+  .case-list button,
+  .case-list button[aria-pressed="true"] {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid currentColor;
+    font-size: 20px;
+  }
+  .case-list button[aria-pressed="true"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+  .case-list button::before {
+    content: none;
   }
 }
 
